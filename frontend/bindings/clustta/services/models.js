@@ -385,6 +385,27 @@ export class AccountInfo {
              */
             this["session_id"] = "";
         }
+        if (!("discord_username" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["discord_username"] = "";
+        }
+        if (!("stairway_app_url" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["stairway_app_url"] = "";
+        }
+        if (!("has_stairway_link" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["has_stairway_link"] = false;
+        }
 
         Object.assign(this, $$source);
     }
@@ -3199,6 +3220,788 @@ export class SkillData {
     }
 }
 
+export class StairwayClusttaCapabilities {
+    /**
+     * Creates a new StairwayClusttaCapabilities instance.
+     * @param {Partial<StairwayClusttaCapabilities>} [$$source = {}] - The source object to create the StairwayClusttaCapabilities.
+     */
+    constructor($$source = {}) {
+        if (!("canDownload" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["canDownload"] = false;
+        }
+        if (!("canUpload" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["canUpload"] = false;
+        }
+        if (!("canCreateAssets" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["canCreateAssets"] = false;
+        }
+        if (!("canManageDependencies" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["canManageDependencies"] = false;
+        }
+        if (!("canDelete" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["canDelete"] = false;
+        }
+        if (!("canSetReviewStatus" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["canSetReviewStatus"] = false;
+        }
+        if (!("canManageTags" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["canManageTags"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new StairwayClusttaCapabilities instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {StairwayClusttaCapabilities}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new StairwayClusttaCapabilities(/** @type {Partial<StairwayClusttaCapabilities>} */($$parsedSource));
+    }
+}
+
+export class StairwayClusttaCapabilitiesPatch {
+    /**
+     * Creates a new StairwayClusttaCapabilitiesPatch instance.
+     * @param {Partial<StairwayClusttaCapabilitiesPatch>} [$$source = {}] - The source object to create the StairwayClusttaCapabilitiesPatch.
+     */
+    constructor($$source = {}) {
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {boolean | null | undefined}
+             */
+            this["canDownload"] = undefined;
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {boolean | null | undefined}
+             */
+            this["canUpload"] = undefined;
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {boolean | null | undefined}
+             */
+            this["canCreateAssets"] = undefined;
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {boolean | null | undefined}
+             */
+            this["canManageDependencies"] = undefined;
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {boolean | null | undefined}
+             */
+            this["canDelete"] = undefined;
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {boolean | null | undefined}
+             */
+            this["canSetReviewStatus"] = undefined;
+        }
+        if (/** @type {any} */(false)) {
+            /**
+             * @member
+             * @type {boolean | null | undefined}
+             */
+            this["canManageTags"] = undefined;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new StairwayClusttaCapabilitiesPatch instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {StairwayClusttaCapabilitiesPatch}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new StairwayClusttaCapabilitiesPatch(/** @type {Partial<StairwayClusttaCapabilitiesPatch>} */($$parsedSource));
+    }
+}
+
+export class StairwayClusttaEffective {
+    /**
+     * Creates a new StairwayClusttaEffective instance.
+     * @param {Partial<StairwayClusttaEffective>} [$$source = {}] - The source object to create the StairwayClusttaEffective.
+     */
+    constructor($$source = {}) {
+        if (!("enabled" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["enabled"] = false;
+        }
+        if (!("studioRole" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["studioRole"] = "";
+        }
+        if (!("allDepartments" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["allDepartments"] = false;
+        }
+        if (!("departments" in $$source)) {
+            /**
+             * @member
+             * @type {string[]}
+             */
+            this["departments"] = [];
+        }
+        if (!("browseDepartment" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["browseDepartment"] = false;
+        }
+        if (!("softLockExempt" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["softLockExempt"] = false;
+        }
+        if (!("capabilities" in $$source)) {
+            /**
+             * @member
+             * @type {StairwayClusttaCapabilities}
+             */
+            this["capabilities"] = (new StairwayClusttaCapabilities());
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new StairwayClusttaEffective instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {StairwayClusttaEffective}
+     */
+    static createFrom($$source = {}) {
+        const $$createField3_0 = $$createType6;
+        const $$createField6_0 = $$createType17;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("departments" in $$parsedSource) {
+            $$parsedSource["departments"] = $$createField3_0($$parsedSource["departments"]);
+        }
+        if ("capabilities" in $$parsedSource) {
+            $$parsedSource["capabilities"] = $$createField6_0($$parsedSource["capabilities"]);
+        }
+        return new StairwayClusttaEffective(/** @type {Partial<StairwayClusttaEffective>} */($$parsedSource));
+    }
+}
+
+export class StairwayClusttaOverride {
+    /**
+     * Creates a new StairwayClusttaOverride instance.
+     * @param {Partial<StairwayClusttaOverride>} [$$source = {}] - The source object to create the StairwayClusttaOverride.
+     */
+    constructor($$source = {}) {
+        if (!("enabled" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["enabled"] = false;
+        }
+        if (!("allDepartments" in $$source)) {
+            /**
+             * @member
+             * @type {boolean | null}
+             */
+            this["allDepartments"] = null;
+        }
+        if (!("departments" in $$source)) {
+            /**
+             * @member
+             * @type {string[]}
+             */
+            this["departments"] = [];
+        }
+        if (!("browseDepartment" in $$source)) {
+            /**
+             * @member
+             * @type {boolean | null}
+             */
+            this["browseDepartment"] = null;
+        }
+        if (!("softLockExempt" in $$source)) {
+            /**
+             * @member
+             * @type {boolean | null}
+             */
+            this["softLockExempt"] = null;
+        }
+        if (!("capabilities" in $$source)) {
+            /**
+             * @member
+             * @type {StairwayClusttaCapabilitiesPatch | null}
+             */
+            this["capabilities"] = null;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new StairwayClusttaOverride instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {StairwayClusttaOverride}
+     */
+    static createFrom($$source = {}) {
+        const $$createField2_0 = $$createType6;
+        const $$createField5_0 = $$createType19;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("departments" in $$parsedSource) {
+            $$parsedSource["departments"] = $$createField2_0($$parsedSource["departments"]);
+        }
+        if ("capabilities" in $$parsedSource) {
+            $$parsedSource["capabilities"] = $$createField5_0($$parsedSource["capabilities"]);
+        }
+        return new StairwayClusttaOverride(/** @type {Partial<StairwayClusttaOverride>} */($$parsedSource));
+    }
+}
+
+export class StairwayPermissionsView {
+    /**
+     * Creates a new StairwayPermissionsView instance.
+     * @param {Partial<StairwayPermissionsView>} [$$source = {}] - The source object to create the StairwayPermissionsView.
+     */
+    constructor($$source = {}) {
+        if (!("userId" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["userId"] = "";
+        }
+        if (!("defaults" in $$source)) {
+            /**
+             * @member
+             * @type {StairwayClusttaEffective}
+             */
+            this["defaults"] = (new StairwayClusttaEffective());
+        }
+        if (!("overrides" in $$source)) {
+            /**
+             * @member
+             * @type {StairwayClusttaOverride | null}
+             */
+            this["overrides"] = null;
+        }
+        if (!("effective" in $$source)) {
+            /**
+             * @member
+             * @type {StairwayClusttaEffective}
+             */
+            this["effective"] = (new StairwayClusttaEffective());
+        }
+        if (!("updatedAt" in $$source)) {
+            /**
+             * @member
+             * @type {string | null}
+             */
+            this["updatedAt"] = null;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new StairwayPermissionsView instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {StairwayPermissionsView}
+     */
+    static createFrom($$source = {}) {
+        const $$createField1_0 = $$createType20;
+        const $$createField2_0 = $$createType22;
+        const $$createField3_0 = $$createType20;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("defaults" in $$parsedSource) {
+            $$parsedSource["defaults"] = $$createField1_0($$parsedSource["defaults"]);
+        }
+        if ("overrides" in $$parsedSource) {
+            $$parsedSource["overrides"] = $$createField2_0($$parsedSource["overrides"]);
+        }
+        if ("effective" in $$parsedSource) {
+            $$parsedSource["effective"] = $$createField3_0($$parsedSource["effective"]);
+        }
+        return new StairwayPermissionsView(/** @type {Partial<StairwayPermissionsView>} */($$parsedSource));
+    }
+}
+
+export class StairwayPreset {
+    /**
+     * Creates a new StairwayPreset instance.
+     * @param {Partial<StairwayPreset>} [$$source = {}] - The source object to create the StairwayPreset.
+     */
+    constructor($$source = {}) {
+        if (!("appUrl" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["appUrl"] = "";
+        }
+        if (!("studioUrl" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["studioUrl"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new StairwayPreset instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {StairwayPreset}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new StairwayPreset(/** @type {Partial<StairwayPreset>} */($$parsedSource));
+    }
+}
+
+export class StairwayPresets {
+    /**
+     * Creates a new StairwayPresets instance.
+     * @param {Partial<StairwayPresets>} [$$source = {}] - The source object to create the StairwayPresets.
+     */
+    constructor($$source = {}) {
+        if (!("prod" in $$source)) {
+            /**
+             * @member
+             * @type {StairwayPreset}
+             */
+            this["prod"] = (new StairwayPreset());
+        }
+        if (!("dev" in $$source)) {
+            /**
+             * @member
+             * @type {StairwayPreset}
+             */
+            this["dev"] = (new StairwayPreset());
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new StairwayPresets instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {StairwayPresets}
+     */
+    static createFrom($$source = {}) {
+        const $$createField0_0 = $$createType23;
+        const $$createField1_0 = $$createType23;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("prod" in $$parsedSource) {
+            $$parsedSource["prod"] = $$createField0_0($$parsedSource["prod"]);
+        }
+        if ("dev" in $$parsedSource) {
+            $$parsedSource["dev"] = $$createField1_0($$parsedSource["dev"]);
+        }
+        return new StairwayPresets(/** @type {Partial<StairwayPresets>} */($$parsedSource));
+    }
+}
+
+export class StairwayRosterCandidate {
+    /**
+     * Creates a new StairwayRosterCandidate instance.
+     * @param {Partial<StairwayRosterCandidate>} [$$source = {}] - The source object to create the StairwayRosterCandidate.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["id"] = "";
+        }
+        if (!("discordId" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["discordId"] = "";
+        }
+        if (!("username" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["username"] = "";
+        }
+        if (!("avatarUrl" in $$source)) {
+            /**
+             * @member
+             * @type {string | null}
+             */
+            this["avatarUrl"] = null;
+        }
+        if (!("role" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["role"] = "";
+        }
+        if (!("specialties" in $$source)) {
+            /**
+             * @member
+             * @type {string[]}
+             */
+            this["specialties"] = [];
+        }
+        if (!("canEditRole" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["canEditRole"] = false;
+        }
+        if (!("canEditOverrides" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["canEditOverrides"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new StairwayRosterCandidate instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {StairwayRosterCandidate}
+     */
+    static createFrom($$source = {}) {
+        const $$createField5_0 = $$createType6;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("specialties" in $$parsedSource) {
+            $$parsedSource["specialties"] = $$createField5_0($$parsedSource["specialties"]);
+        }
+        return new StairwayRosterCandidate(/** @type {Partial<StairwayRosterCandidate>} */($$parsedSource));
+    }
+}
+
+export class StairwayRosterMember {
+    /**
+     * Creates a new StairwayRosterMember instance.
+     * @param {Partial<StairwayRosterMember>} [$$source = {}] - The source object to create the StairwayRosterMember.
+     */
+    constructor($$source = {}) {
+        if (!("id" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["id"] = "";
+        }
+        if (!("discordId" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["discordId"] = "";
+        }
+        if (!("username" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["username"] = "";
+        }
+        if (!("clusttaUsername" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["clusttaUsername"] = "";
+        }
+        if (!("avatarUrl" in $$source)) {
+            /**
+             * @member
+             * @type {string | null}
+             */
+            this["avatarUrl"] = null;
+        }
+        if (!("role" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["role"] = "";
+        }
+        if (!("specialties" in $$source)) {
+            /**
+             * @member
+             * @type {string[]}
+             */
+            this["specialties"] = [];
+        }
+        if (!("category" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["category"] = "";
+        }
+        if (!("hasOverride" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["hasOverride"] = false;
+        }
+        if (!("defaults" in $$source)) {
+            /**
+             * @member
+             * @type {StairwayClusttaEffective}
+             */
+            this["defaults"] = (new StairwayClusttaEffective());
+        }
+        if (!("overrides" in $$source)) {
+            /**
+             * @member
+             * @type {StairwayClusttaOverride | null}
+             */
+            this["overrides"] = null;
+        }
+        if (!("effective" in $$source)) {
+            /**
+             * @member
+             * @type {StairwayClusttaEffective}
+             */
+            this["effective"] = (new StairwayClusttaEffective());
+        }
+        if (!("canEditRole" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["canEditRole"] = false;
+        }
+        if (!("canEditOverrides" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["canEditOverrides"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new StairwayRosterMember instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {StairwayRosterMember}
+     */
+    static createFrom($$source = {}) {
+        const $$createField6_0 = $$createType6;
+        const $$createField9_0 = $$createType20;
+        const $$createField10_0 = $$createType22;
+        const $$createField11_0 = $$createType20;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("specialties" in $$parsedSource) {
+            $$parsedSource["specialties"] = $$createField6_0($$parsedSource["specialties"]);
+        }
+        if ("defaults" in $$parsedSource) {
+            $$parsedSource["defaults"] = $$createField9_0($$parsedSource["defaults"]);
+        }
+        if ("overrides" in $$parsedSource) {
+            $$parsedSource["overrides"] = $$createField10_0($$parsedSource["overrides"]);
+        }
+        if ("effective" in $$parsedSource) {
+            $$parsedSource["effective"] = $$createField11_0($$parsedSource["effective"]);
+        }
+        return new StairwayRosterMember(/** @type {Partial<StairwayRosterMember>} */($$parsedSource));
+    }
+}
+
+export class StairwayRosterResponse {
+    /**
+     * Creates a new StairwayRosterResponse instance.
+     * @param {Partial<StairwayRosterResponse>} [$$source = {}] - The source object to create the StairwayRosterResponse.
+     */
+    constructor($$source = {}) {
+        if (!("actorId" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["actorId"] = "";
+        }
+        if (!("actorRole" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["actorRole"] = "";
+        }
+        if (!("canManageRoles" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["canManageRoles"] = false;
+        }
+        if (!("canEditOverrides" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["canEditOverrides"] = false;
+        }
+        if (!("grantableRoles" in $$source)) {
+            /**
+             * @member
+             * @type {string[]}
+             */
+            this["grantableRoles"] = [];
+        }
+        if (!("members" in $$source)) {
+            /**
+             * @member
+             * @type {StairwayRosterMember[]}
+             */
+            this["members"] = [];
+        }
+        if (!("candidates" in $$source)) {
+            /**
+             * @member
+             * @type {StairwayRosterCandidate[]}
+             */
+            this["candidates"] = [];
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new StairwayRosterResponse instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {StairwayRosterResponse}
+     */
+    static createFrom($$source = {}) {
+        const $$createField4_0 = $$createType6;
+        const $$createField5_0 = $$createType25;
+        const $$createField6_0 = $$createType27;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("grantableRoles" in $$parsedSource) {
+            $$parsedSource["grantableRoles"] = $$createField4_0($$parsedSource["grantableRoles"]);
+        }
+        if ("members" in $$parsedSource) {
+            $$parsedSource["members"] = $$createField5_0($$parsedSource["members"]);
+        }
+        if ("candidates" in $$parsedSource) {
+            $$parsedSource["candidates"] = $$createField6_0($$parsedSource["candidates"]);
+        }
+        return new StairwayRosterResponse(/** @type {Partial<StairwayRosterResponse>} */($$parsedSource));
+    }
+}
+
+export class StairwaySessionStatus {
+    /**
+     * Creates a new StairwaySessionStatus instance.
+     * @param {Partial<StairwaySessionStatus>} [$$source = {}] - The source object to create the StairwaySessionStatus.
+     */
+    constructor($$source = {}) {
+        if (!("linked" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["linked"] = false;
+        }
+        if (!("appUrl" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["appUrl"] = "";
+        }
+        if (!("studioUrl" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["studioUrl"] = "";
+        }
+        if (!("discordUsername" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["discordUsername"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new StairwaySessionStatus instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {StairwaySessionStatus}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new StairwaySessionStatus(/** @type {Partial<StairwaySessionStatus>} */($$parsedSource));
+    }
+}
+
 /**
  * SystemInfo contains detailed system information.
  */
@@ -3408,6 +4211,13 @@ export class UpdateInfo {
              */
             this["notes_url"] = "";
         }
+        if (!("release_notes" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["release_notes"] = "";
+        }
         if (!("required" in $$source)) {
             /**
              * @member
@@ -3424,7 +4234,7 @@ export class UpdateInfo {
         }
         if (!("action" in $$source)) {
             /**
-             * Action: "store" or "manual".
+             * Action: "store", "self-install", or "manual".
              * @member
              * @type {string}
              */
@@ -3432,11 +4242,38 @@ export class UpdateInfo {
         }
         if (!("target_url" in $$source)) {
             /**
-             * TargetUrl is the URL to open.
              * @member
              * @type {string}
              */
             this["target_url"] = "";
+        }
+        if (!("package_kind" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["package_kind"] = "";
+        }
+        if (!("download_url" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["download_url"] = "";
+        }
+        if (!("download_sha256" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["download_sha256"] = "";
+        }
+        if (!("can_self_install" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["can_self_install"] = false;
         }
 
         Object.assign(this, $$source);
@@ -3450,6 +4287,58 @@ export class UpdateInfo {
     static createFrom($$source = {}) {
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         return new UpdateInfo(/** @type {Partial<UpdateInfo>} */($$parsedSource));
+    }
+}
+
+/**
+ * UpdateInstallResult describes the outcome of DownloadAndInstallUpdate.
+ */
+export class UpdateInstallResult {
+    /**
+     * Creates a new UpdateInstallResult instance.
+     * @param {Partial<UpdateInstallResult>} [$$source = {}] - The source object to create the UpdateInstallResult.
+     */
+    constructor($$source = {}) {
+        if (!("started_relaunch" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["started_relaunch"] = false;
+        }
+        if (!("opened_installer" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["opened_installer"] = false;
+        }
+        if (!("file_path" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["file_path"] = "";
+        }
+        if (!("message" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["message"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new UpdateInstallResult instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {UpdateInstallResult}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new UpdateInstallResult(/** @type {Partial<UpdateInstallResult>} */($$parsedSource));
     }
 }
 
@@ -3674,11 +4563,11 @@ export class UserProfile {
      * @returns {UserProfile}
      */
     static createFrom($$source = {}) {
-        const $$createField8_0 = $$createType18;
-        const $$createField9_0 = $$createType18;
-        const $$createField25_0 = $$createType20;
-        const $$createField26_0 = $$createType22;
-        const $$createField27_0 = $$createType24;
+        const $$createField8_0 = $$createType29;
+        const $$createField9_0 = $$createType29;
+        const $$createField25_0 = $$createType31;
+        const $$createField26_0 = $$createType33;
+        const $$createField27_0 = $$createType35;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("country_id" in $$parsedSource) {
             $$parsedSource["country_id"] = $$createField8_0($$parsedSource["country_id"]);
@@ -3882,11 +4771,22 @@ const $$createType13 = ExportColumn.createFrom;
 const $$createType14 = $Create.Array($$createType13);
 const $$createType15 = $Create.Map($Create.Any, $Create.Any);
 const $$createType16 = $Create.Array($$createType15);
-const $$createType17 = NullString.createFrom;
-const $$createType18 = $Create.Nullable($$createType17);
-const $$createType19 = UserTool.createFrom;
-const $$createType20 = $Create.Array($$createType19);
-const $$createType21 = UserSkill.createFrom;
-const $$createType22 = $Create.Array($$createType21);
-const $$createType23 = UserStudio.createFrom;
-const $$createType24 = $Create.Array($$createType23);
+const $$createType17 = StairwayClusttaCapabilities.createFrom;
+const $$createType18 = StairwayClusttaCapabilitiesPatch.createFrom;
+const $$createType19 = $Create.Nullable($$createType18);
+const $$createType20 = StairwayClusttaEffective.createFrom;
+const $$createType21 = StairwayClusttaOverride.createFrom;
+const $$createType22 = $Create.Nullable($$createType21);
+const $$createType23 = StairwayPreset.createFrom;
+const $$createType24 = StairwayRosterMember.createFrom;
+const $$createType25 = $Create.Array($$createType24);
+const $$createType26 = StairwayRosterCandidate.createFrom;
+const $$createType27 = $Create.Array($$createType26);
+const $$createType28 = NullString.createFrom;
+const $$createType29 = $Create.Nullable($$createType28);
+const $$createType30 = UserTool.createFrom;
+const $$createType31 = $Create.Array($$createType30);
+const $$createType32 = UserSkill.createFrom;
+const $$createType33 = $Create.Array($$createType32);
+const $$createType34 = UserStudio.createFrom;
+const $$createType35 = $Create.Array($$createType34);

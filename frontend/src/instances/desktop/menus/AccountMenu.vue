@@ -11,8 +11,8 @@
             </div>
           </div>
           <div class="account-info">
-            <div class="account-name">{{ currentAccount?.first_name }} {{ currentAccount?.last_name }}</div>
-            <div v-if="!isOfflineMode" class="account-email">{{ currentAccount?.email }}</div>
+            <div class="account-name">{{ displayAccountName(currentAccount) }}</div>
+            <div v-if="!isOfflineMode" class="account-email">{{ displayAccountSubtitle(currentAccount) }}</div>
           </div>
           <div class="account-status">
             <span v-if="isOfflineMode" class="status-indicator offline" v-tooltip="$t('menus.offlineModeTooltip')">●</span>
@@ -48,8 +48,8 @@
             </div>
           </div>
           <div class="account-info">
-            <div class="account-name">{{ account.first_name }} {{ account.last_name }}</div>
-            <div class="account-email">{{ account.email }}</div>
+            <div class="account-name">{{ displayAccountName(account) }}</div>
+            <div class="account-email">{{ displayAccountSubtitle(account) }}</div>
           </div>
         </div>
         <div class="account-remove">
@@ -74,6 +74,8 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { resetStoreInitialization } from '@/router';
 import { generateAvatar } from '@/lib/avatar';
+import { formatDisplayHandle, formatStairwayRole, isSyntheticStairwayEmail } from '@/lib/stairway';
+import { useStairwayStore } from '@/stores/stairway';
 
 // components
 import ActionButton from '@/instances/desktop/components/ActionButton.vue';
@@ -120,6 +122,23 @@ const currentAccount = computed(() => accountStore.currentAccount?.user || userS
 
 // Checks if the app is in offline mode.
 const isOfflineMode = computed(() => accountStore.isOfflineMode);
+const stairwayStore = useStairwayStore();
+
+const displayAccountName = (acct) => {
+  if (!acct) return '';
+  if (acct.discord_username) return `@${acct.discord_username}`;
+  if (isSyntheticStairwayEmail(acct.email)) return formatDisplayHandle(acct);
+  const full = `${acct.first_name || ''} ${acct.last_name || ''}`.replace(/\s*-\s*$/, '').trim();
+  return full || formatDisplayHandle(acct);
+};
+
+const displayAccountSubtitle = (acct) => {
+  if (!acct) return '';
+  if (!isSyntheticStairwayEmail(acct.email)) return acct.email;
+  const member = stairwayStore.findMemberForCollaborator(acct);
+  if (member) return formatStairwayRole(member.role);
+  return 'Project Stairway Discord';
+};
 
 // methods
 // Opens the add account modal.

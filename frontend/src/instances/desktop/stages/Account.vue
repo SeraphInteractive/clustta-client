@@ -71,7 +71,7 @@
 						</div>
 					</div>
 
-					<div class="form-group">
+					<div v-if="!isSyntheticStairwayEmail(formData.email)" class="form-group">
 						<label>{{ $t('stages.email') }}</label>
 						<div class="compound-form-input">
 							<input class="form-input input-short" @input="checkEmail" v-model="formData.email" type="email" :disabled="!isEditing" />
@@ -107,6 +107,7 @@ import { AuthService } from "@/services";
 import { useNotificationStore } from '@/stores/notifications';
 import { useProjectStore } from '@/stores/projects';
 import { generateAvatar } from '@/lib/avatar';
+import { isSyntheticStairwayEmail } from '@/lib/stairway';
 
 // state imports
 import { useIconStore } from '@/stores/icons';

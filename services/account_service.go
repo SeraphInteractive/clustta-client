@@ -9,15 +9,18 @@ type AccountService struct{}
 
 // AccountInfo represents account data with auth context for frontend binding
 type AccountInfo struct {
-	UserId    string `json:"user_id"`
-	Username  string `json:"username"`
-	Email     string `json:"email"`
-	FirstName string `json:"first_name"`
-	LastName  string `json:"last_name"`
-	AuthMode  string `json:"auth_mode"`
-	AuthHost  string `json:"auth_host"`
-	StudioId  string `json:"studio_id"`
-	SessionId string `json:"session_id"`
+	UserId          string `json:"user_id"`
+	Username        string `json:"username"`
+	Email           string `json:"email"`
+	FirstName       string `json:"first_name"`
+	LastName        string `json:"last_name"`
+	AuthMode        string `json:"auth_mode"`
+	AuthHost        string `json:"auth_host"`
+	StudioId        string `json:"studio_id"`
+	SessionId       string `json:"session_id"`
+	DiscordUsername string `json:"discord_username"`
+	StairwayAppUrl  string `json:"stairway_app_url"`
+	HasStairwayLink bool   `json:"has_stairway_link"`
 }
 
 // GetAllAccounts returns all stored user accounts (basic Token for backward compatibility)
@@ -35,15 +38,18 @@ func (a *AccountService) GetAllAccountsWithContext() (map[string]AccountInfo, er
 	result := make(map[string]AccountInfo)
 	for id, token := range accountTokens {
 		result[id] = AccountInfo{
-			UserId:    token.User.Id,
-			Username:  token.User.Username,
-			Email:     token.User.Email,
-			FirstName: token.User.FirstName,
-			LastName:  token.User.LastName,
-			AuthMode:  string(token.AuthMode),
-			AuthHost:  token.AuthHost,
-			StudioId:  token.StudioId,
-			SessionId: token.SessionId,
+			UserId:          token.User.Id,
+			Username:        token.User.Username,
+			Email:           token.User.Email,
+			FirstName:       token.User.FirstName,
+			LastName:        token.User.LastName,
+			AuthMode:        string(token.AuthMode),
+			AuthHost:        token.AuthHost,
+			StudioId:        token.StudioId,
+			SessionId:       token.SessionId,
+			DiscordUsername: token.DiscordUsername,
+			StairwayAppUrl:  token.StairwayAppUrl,
+			HasStairwayLink: token.StairwayToken != "",
 		}
 	}
 	return result, nil
@@ -62,15 +68,18 @@ func (a *AccountService) GetActiveAccountWithContext() (AccountInfo, error) {
 	}
 
 	return AccountInfo{
-		UserId:    accountToken.User.Id,
-		Username:  accountToken.User.Username,
-		Email:     accountToken.User.Email,
-		FirstName: accountToken.User.FirstName,
-		LastName:  accountToken.User.LastName,
-		AuthMode:  string(accountToken.AuthMode),
-		AuthHost:  accountToken.AuthHost,
-		StudioId:  accountToken.StudioId,
-		SessionId: accountToken.SessionId,
+		UserId:          accountToken.User.Id,
+		Username:        accountToken.User.Username,
+		Email:           accountToken.User.Email,
+		FirstName:       accountToken.User.FirstName,
+		LastName:        accountToken.User.LastName,
+		AuthMode:        string(accountToken.AuthMode),
+		AuthHost:        accountToken.AuthHost,
+		StudioId:        accountToken.StudioId,
+		SessionId:       accountToken.SessionId,
+		DiscordUsername: accountToken.DiscordUsername,
+		StairwayAppUrl:  accountToken.StairwayAppUrl,
+		HasStairwayLink: accountToken.StairwayToken != "",
 	}, nil
 }
 

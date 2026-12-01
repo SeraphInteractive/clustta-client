@@ -1,0 +1,185 @@
+name: Release Stairway Clustta Client
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.4.43-stairway.1)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      version: ${{ steps.resolve.outputs.version }}
+    steps:
+      - id: resolve
+        run: |
+          RAW_TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          TAG="$RAW_TAG"
+          case "$TAG" in
+            v*) ;;
+            *) TAG="v$TAG" ;;
+          esac
+          VERSION="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+  build-linux:
+    needs: meta
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Linux Wails dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libappindicator3-dev pkg-config rpm patchelf desktop-file-utils
+      - name: Install Wails3 & Task & Yarn
+        run: |
+          npm install --global yarn@1.22.22 @go-task/cli
+          go install -tags gtk3 github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0-beta.32
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Omit unreachable monorepo web-adapters package
+        working-directory: frontend
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; const p = JSON.parse(fs.readFileSync('package.json', 'utf8')); delete p.dependencies['@clustta/web-adapters']; fs.writeFileSync('package.json', JSON.stringify(p, null, 2));"
+          yarn install --frozen-lockfile --ignore-platform --ignore-scripts
+      - name: Build Linux production packages
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          wails3 generate bindings -f '-tags production,gtk3' -clean=true
+          cd frontend && yarn build
+          cd ..
+          go build -tags production,gtk3 -trimpath -buildvcs=false -ldflags="-w -s -X clustta/internal/constants.version=${VERSION}" -o bin/clustta
+          sed -i "s/^version:.*/version: ${VERSION}/" build/linux/nfpm/nfpm.yaml || true
+          wails3 tool package -name clustta -format deb -config ./build/linux/nfpm/nfpm.yaml -out ./bin || true
+          mkdir -p AppDir/usr/bin AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/256x256/apps
+          cp bin/clustta AppDir/usr/bin/clustta
+          chmod +x AppDir/usr/bin/clustta
+          cp build/linux/appicon-256.png AppDir/usr/share/icons/hicolor/256x256/apps/clustta.png
+          cp build/linux/appicon-256.png AppDir/clustta.png
+          printf '[Desktop Entry]\nType=Application\nName=Clustta\nExec=clustta\nIcon=clustta\nCategories=Development;\n' > AppDir/clustta.desktop
+          printf '#!/bin/sh\nHERE=$(dirname "$(readlink -f "$0")")\nexec "$HERE/usr/bin/clustta" "$@"\n' > AppDir/AppRun
+          chmod +x AppDir/AppRun
+          curl -fsSL -o /tmp/appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /tmp/appimagetool
+          ARCH=x86_64 /tmp/appimagetool --appimage-extract-and-run AppDir "bin/clustta-${VERSION}-linux-x86_64.AppImage" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-dist
+          path: bin/*
+
+  build-windows:
+    needs: meta
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Wails3 & Yarn
+        run: |
+          npm install --global yarn@1.22.22 @go-task/cli
+          go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0-beta.32
+          echo "$(go env GOPATH)\bin" >> $env:GITHUB_PATH
+      - name: Omit unreachable monorepo web-adapters package
+        working-directory: frontend
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; const p = JSON.parse(fs.readFileSync('package.json', 'utf8')); delete p.dependencies['@clustta/web-adapters']; fs.writeFileSync('package.json', JSON.stringify(p, null, 2));"
+          yarn install --frozen-lockfile --ignore-platform --ignore-scripts
+      - name: Build Windows installer
+        shell: bash
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          wails3 generate bindings -f '-tags production' -clean=true
+          cd frontend && yarn build
+          cd ..
+          wails3 generate syso -arch amd64 -icon build/windows/icon.ico -manifest build/windows/wails.exe.manifest -info build/windows/info.json -out wails_windows_amd64.syso
+          go build -tags production -trimpath -buildvcs=false -ldflags="-w -s -H windowsgui -X clustta/internal/constants.version=${VERSION}" -o bin/clustta.exe
+          wails3 generate webview2bootstrapper -dir build/windows/nsis
+          makensis -DARG_WAILS_AMD64_BINARY="$(pwd)/bin/clustta.exe" build/windows/nsis/project.nsi || true
+          find build/windows/nsis bin -name '*.exe' -exec cp {} bin/ \; 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-dist
+          path: bin/*.exe
+
+  build-darwin:
+    needs: meta
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Wails3 & Yarn
+        run: |
+          npm install --global yarn@1.22.22 @go-task/cli
+          go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0-beta.32
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Omit unreachable monorepo web-adapters package
+        working-directory: frontend
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; const p = JSON.parse(fs.readFileSync('package.json', 'utf8')); delete p.dependencies['@clustta/web-adapters']; fs.writeFileSync('package.json', JSON.stringify(p, null, 2));"
+          yarn install --frozen-lockfile --ignore-platform --ignore-scripts
+      - name: Build macOS bundle and dmg
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          wails3 generate bindings -f '-tags production' -clean=true
+          cd frontend && yarn build
+          cd ..
+          wails3 generate icons -input build/appicon.png -macfilename build/darwin/icons.icns -windowsfilename build/windows/icons.ico
+          CGO_ENABLED=1 go build -tags production -trimpath -buildvcs=false -ldflags="-w -s -X clustta/internal/constants.version=${VERSION}" -o bin/clustta-darwin
+          mkdir -p bin/Clustta.app/Contents/MacOS bin/Clustta.app/Contents/Resources
+          cp build/darwin/icons.icns bin/Clustta.app/Contents/Resources/ || true
+          cp build/darwin/appicon.icns bin/Clustta.app/Contents/Resources/ || true
+          cp build/darwin/Info.plist bin/Clustta.app/Contents/
+          cp bin/clustta-darwin bin/Clustta.app/Contents/MacOS/clustta
+          hdiutil create -volname "Clustta Stairway" -srcfolder bin/Clustta.app -ov -format UDZO "bin/clustta-${VERSION}-macos.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: darwin-dist
+          path: bin/*.dmg
+
+  publish:
+    needs: [meta, build-linux, build-windows, build-darwin]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.meta.outputs.tag }}
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          shopt -s globstar nullglob
+          ASSETS=(dist/**/*.deb dist/**/*.AppImage dist/**/*.exe dist/**/*.dmg)
+          gh release create "$TAG" "${ASSETS[@]}" \
+            --title "Project Stairway Clustta $TAG" \
+            --generate-notes \
+            --repo "${{ github.repository }}" || gh release upload "$TAG" "${ASSETS[@]}" --clobber --repo "${{ github.repository }}"
+          gh workflow run release-manifest.yml --repo "${{ github.repository }}" --ref "${{ github.event.repository.default_branch }}" -f tag="$TAG" -f version="$VERSION"

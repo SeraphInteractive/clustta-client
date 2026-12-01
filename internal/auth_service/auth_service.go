@@ -341,9 +341,18 @@ func LoginWithHost(username string, password string, authHost string, authMode A
 		authHost = DefaultAuthHost
 	}
 
-	url := authHost + "/auth/login"
-	jsonBody := fmt.Sprintf("{\"email\": \"%s\", \"password\": \"%s\"}", username, password)
-	req, err := http.NewRequest("POST", url, strings.NewReader(jsonBody))
+	url := strings.TrimRight(authHost, "/") + "/auth/login"
+	payload, err := json.Marshal(struct {
+		Email    string `json:"email"`
+		Password string `json:"password"`
+	}{
+		Email:    strings.TrimSpace(username),
+		Password: password,
+	})
+	if err != nil {
+		return Token{}, err
+	}
+	req, err := http.NewRequest("POST", url, bytes.NewReader(payload))
 	if err != nil {
 		return Token{}, err
 	}
@@ -479,6 +488,151 @@ type ssoResult struct {
 	err   error
 }
 
+// DiscordSSOResult carries the Clustta session and Stairway metadata from loopback Discord SSO.
+type DiscordSSOResult struct {
+	Token           Token  `json:"token"`
+	StudioUrl       string `json:"studio_url"`
+	ProjectName     string `json:"project_name"`
+	AppUrl          string `json:"app_url"`
+	DiscordUsername string `json:"discord_username"`
+	Linked          bool   `json:"linked"`
+}
+
+type discordCallbackResult struct {
+	connectKey    string
+	username      string
+	email         string
+	studioUrl     string
+	projectName   string
+	stairwayUrl   string
+	stairwayToken string
+	err           error
+}
+
+func resolveStairwayUrls(appUrl, studioUrl string) (string, string) {
+	resolvedApp := strings.TrimRight(strings.TrimSpace(appUrl), "/")
+	if resolvedApp == "" {
+		resolvedApp = constants.STAIRWAY_PROD_APP_URL
+	}
+	resolvedStudio := strings.TrimRight(strings.TrimSpace(studioUrl), "/")
+	if resolvedStudio == "" {
+		if resolvedApp == constants.STAIRWAY_DEV_APP_URL {
+			resolvedStudio = constants.STAIRWAY_DEV_STUDIO_URL
+		} else {
+			resolvedStudio = constants.STAIRWAY_PROD_STUDIO_URL
+		}
+	}
+	return resolvedApp, resolvedStudio
+}
+
+// LoginWithDiscordSSO opens the Project Stairway browser authorization flow and exchanges
+// the single-use connect key for a Clustta Studio session plus optional Stairway API token.
+func LoginWithDiscordSSO(appUrl string, studioUrl string) (DiscordSSOResult, error) {
+	resolvedApp, resolvedStudio := resolveStairwayUrls(appUrl, studioUrl)
+	resultCh := make(chan discordCallbackResult, 1)
+
+	stateBytes := make([]byte, 16)
+	if _, err := rand.Read(stateBytes); err != nil {
+		return DiscordSSOResult{}, fmt.Errorf("failed to generate state parameter: %w", err)
+	}
+	state := hex.EncodeToString(stateBytes)
+
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return DiscordSSOResult{}, fmt.Errorf("failed to start local callback server: %w", err)
+	}
+	port := listener.Addr().(*net.TCPAddr).Port
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /sso/callback", func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		if q.Get("state") != state {
+			w.Header().Set("Content-Type", "text/html")
+			w.Write([]byte("<html><body><h2>Login failed</h2><p>Invalid state parameter.</p></body></html>"))
+			resultCh <- discordCallbackResult{err: fmt.Errorf("invalid state parameter")}
+			return
+		}
+
+		connectKey := strings.TrimSpace(q.Get("connect_key"))
+		if connectKey == "" {
+			w.Header().Set("Content-Type", "text/html")
+			w.Write([]byte("<html><body><h2>Login failed</h2><p>No Clustta connect key received.</p></body></html>"))
+			resultCh <- discordCallbackResult{err: fmt.Errorf("no connect_key in callback")}
+			return
+		}
+
+		w.Header().Set("Content-Type", "text/html")
+		w.Write(ssoCallbackHTML)
+		resultCh <- discordCallbackResult{
+			connectKey:    connectKey,
+			username:      strings.TrimSpace(q.Get("username")),
+			email:         strings.TrimSpace(q.Get("email")),
+			studioUrl:     strings.TrimRight(strings.TrimSpace(q.Get("studio_url")), "/"),
+			projectName:   strings.TrimSpace(q.Get("project_name")),
+			stairwayUrl:   strings.TrimRight(strings.TrimSpace(q.Get("stairway_url")), "/"),
+			stairwayToken: strings.TrimSpace(q.Get("stairway_token")),
+		}
+	})
+
+	server := &http.Server{Handler: mux}
+	go server.Serve(listener)
+
+	authorizeURL := fmt.Sprintf("%s/clustta/authorize?port=%d&state=%s&client=desktop", resolvedApp, port, url.QueryEscape(state))
+	openBrowser(authorizeURL)
+
+	var cb discordCallbackResult
+	select {
+	case cb = <-resultCh:
+		server.Close()
+		if cb.err != nil {
+			return DiscordSSOResult{}, cb.err
+		}
+	case <-time.After(5 * time.Minute):
+		server.Close()
+		return DiscordSSOResult{}, fmt.Errorf("Discord authorization timed out")
+	}
+
+	targetStudio := cb.studioUrl
+	if targetStudio == "" {
+		targetStudio = resolvedStudio
+	}
+	targetApp := cb.stairwayUrl
+	if targetApp == "" {
+		targetApp = resolvedApp
+	}
+	loginID := cb.email
+	if loginID == "" {
+		loginID = cb.username
+	}
+
+	token, err := LoginWithHost(loginID, cb.connectKey, targetStudio, AuthModeStudio, "")
+	if err != nil {
+		return DiscordSSOResult{}, err
+	}
+
+	// persist linked stairway api credentials in keyring alongside clustta session
+	accountToken := FromToken(token, AuthModeStudio, targetStudio, "")
+	accountToken.StairwayAppUrl = targetApp
+	accountToken.StairwayToken = cb.stairwayToken
+	if cb.username != "" {
+		accountToken.DiscordUsername = cb.username
+	} else {
+		accountToken.DiscordUsername = token.User.Username
+	}
+	if err := AddAccountToken(accountToken); err != nil {
+		return DiscordSSOResult{}, err
+	}
+
+	return DiscordSSOResult{
+		Token:           token,
+		StudioUrl:       targetStudio,
+		ProjectName:     cb.projectName,
+		AppUrl:          targetApp,
+		DiscordUsername: accountToken.DiscordUsername,
+		Linked:          cb.stairwayToken != "",
+	}, nil
+}
+
 // Register creates a new user account on Clustta Cloud
 func Register(firstName, lastName, username, email, password, confirmPassword string) (User, error) {
 	return RegisterWithHost(firstName, lastName, username, email, password, confirmPassword, DefaultAuthHost)
@@ -577,6 +731,15 @@ func Logout() error {
 	authHost := GetAuthHost()
 	if authHost == "" {
 		return DeleteToken()
+	}
+
+	// best-effort revoke linked stairway bearer token on sign-out
+	if activeAccount, tokenErr := GetActiveAccountToken(); tokenErr == nil && activeAccount.StairwayToken != "" && activeAccount.StairwayAppUrl != "" {
+		revokeReq, revokeErr := http.NewRequest(http.MethodDelete, strings.TrimRight(activeAccount.StairwayAppUrl, "/")+"/api/v1/auth/session", nil)
+		if revokeErr == nil {
+			revokeReq.Header.Set("Authorization", "Bearer "+activeAccount.StairwayToken)
+			_, _ = (&http.Client{Timeout: 5 * time.Second}).Do(revokeReq)
+		}
 	}
 
 	url := authHost + "/auth/logout"

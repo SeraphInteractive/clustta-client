@@ -120,6 +120,11 @@ export const useDesktopModalStore = defineStore("desktopModals", {
 
       // diagnostics
       submitDiagnosticsModal: false,
+
+      // stairway & updates
+      updateModal: false,
+      stairwayOverrideModal: false,
+      stairwayGrantModal: false,
     },
 
     activeModal: null,

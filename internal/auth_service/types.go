@@ -48,11 +48,14 @@ func IsValidAuthMode(mode AuthMode) bool {
 // AccountToken extends Token with authentication context information
 // This is the enhanced token structure for multi-auth-source support
 type AccountToken struct {
-	SessionId string   `json:"session_id"`
-	User      User     `json:"user"`
-	AuthMode  AuthMode `json:"auth_mode"`
-	AuthHost  string   `json:"auth_host"`
-	StudioId  string   `json:"studio_id,omitempty"`
+	SessionId       string   `json:"session_id"`
+	User            User     `json:"user"`
+	AuthMode        AuthMode `json:"auth_mode"`
+	AuthHost        string   `json:"auth_host"`
+	StudioId        string   `json:"studio_id,omitempty"`
+	StairwayAppUrl  string   `json:"stairway_app_url,omitempty"`
+	StairwayToken   string   `json:"stairway_token,omitempty"`
+	DiscordUsername string   `json:"discord_username,omitempty"`
 }
 
 // ToToken converts AccountToken to the basic Token type for backward compatibility

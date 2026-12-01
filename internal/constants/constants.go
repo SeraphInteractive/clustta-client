@@ -21,14 +21,24 @@ var VERSION = getVersion()
 var CHANNEL = channel
 
 // UPDATE_MANIFEST_URL points to the JSON manifest describing the latest release.
-const UPDATE_MANIFEST_URL = "https://eaxum.github.io/clustta-client/latest.json"
+const UPDATE_MANIFEST_URL = "https://seraphinteractive.github.io/clustta-client/latest.json"
+
+// Project Stairway custom defaults and upstream attribution links.
+const (
+	STAIRWAY_PROD_APP_URL    = "https://app.projectstairway.net"
+	STAIRWAY_PROD_STUDIO_URL = "https://clustta.projectstairway.net"
+	STAIRWAY_DEV_APP_URL     = "https://dev-app.projectstairway.net"
+	STAIRWAY_DEV_STUDIO_URL  = "https://dev-clustta.projectstairway.net"
+	STAIRWAY_REPO_URL        = "https://github.com/SeraphInteractive/clustta-client"
+	EAXUM_REPO_URL           = "https://github.com/eaxum/clustta-client"
+)
 
 // Store / distribution destinations used when the client cannot self-update.
 const (
 	MS_STORE_PRODUCT_ID = "9PNRGHGP3LGX"
 	MAS_APP_ID          = "6748349288"
 	FLATHUB_APP_ID      = "com.clustta.clustta"
-	RELEASES_PAGE_URL   = "https://github.com/eaxum/clustta-client/releases/latest"
+	RELEASES_PAGE_URL   = "https://github.com/SeraphInteractive/clustta-client/releases/latest"
 )
 
 // version and channel are replaced at build time using ldflags.

@@ -3,25 +3,14 @@
     <HeaderArea :title="title" :icon="'login'" />
     <div class="general-container">
 
-      <!-- Cloud login -->
-      <template v-if="loginMode === 'cloud'">
-        <div class="login-form">
-          <FormInput v-model="username" :placeholder="$t('placeholders.emailAddress')" needsValidation :error="emailError" :valid="isEmailValid" :showValidation="!!username" @input="validateEmail" />
-
-          <FormInput v-model="password" :placeholder="$t('placeholders.password')" isSecret />
-        </div>
-
-        <div class="pop-up-actions">
-          <GeneralButton :label="$t('common.cancel')" :fullWidth="true" :buttonFunction="closeModal" :colored="false" />
-          <GeneralButton :label="$t('common.logIn')" :fullWidth="true" @click="logUserIn(username, password)" :isActive="isLoginFormValid" :loading="isAwaitingResponse" />
-        </div>
-
-        <SSOLogin v-if="!isAwaitingResponse" mode="login" @success="handleSSOSuccess" @error="handleSSOError" />
+      <!-- Discord SSO login (Project Stairway default) -->
+      <template v-if="loginMode === 'cloud' || loginMode === 'discord'">
+        <StairwayDiscordCard :compact="true" @success="handleDiscordSuccess" @error="handleSSOError" />
 
         <div v-if="error" class="error-message">{{ error }}</div>
 
         <div v-if="!isAwaitingResponse" class="additional-actions">
-          <div @click="setLoginMode('studio-connect')" class="studio-reveal-link">{{ $t('auth.login.connectToStudio') }}</div>
+          <div @click="openManualStudioLogin" class="studio-reveal-link">Manual connect key (advanced)</div>
         </div>
       </template>
 
@@ -39,7 +28,7 @@
         <div v-if="connectionError" class="error-message">{{ connectionError }}</div>
 
         <div class="additional-actions">
-          <div @click="setLoginMode('cloud')" class="back-link">{{ $t('auth.login.loginToCloud') }}</div>
+          <div @click="setLoginMode('discord')" class="back-link">Back to Discord sign-in</div>
         </div>
       </template>
 
@@ -57,9 +46,9 @@
             <div @click="disconnectServer" class="server-change-link">{{ $t('auth.login.changeServer') }}</div>
           </div>
 
-          <FormInput v-model="username" :placeholder="$t('placeholders.emailAddress')" needsValidation :error="emailError" :valid="isEmailValid" :showValidation="!!username" @input="validateEmail" />
+          <FormInput v-model="username" placeholder="Discord username or Clustta Login ID" needsValidation :error="emailError" :valid="isEmailValid" :showValidation="!!username" @input="validateEmail" />
 
-          <FormInput v-model="password" :placeholder="$t('placeholders.password')" isSecret />
+          <FormInput v-model="password" placeholder="Single-use Connect Key" isSecret />
         </div>
 
         <div class="pop-up-actions">
@@ -70,7 +59,7 @@
         <div v-if="error" class="error-message">{{ error }}</div>
 
         <div v-if="!isAwaitingResponse" class="additional-actions">
-          <div @click="backToCloudLogin" class="back-link">{{ $t('auth.login.loginToCloud') }}</div>
+          <div @click="backToCloudLogin" class="back-link">Back to Discord sign-in</div>
         </div>
       </template>
 
@@ -87,7 +76,10 @@ import { useI18n } from 'vue-i18n';
 import FormInput from '@/instances/desktop/components/FormInput.vue';
 import GeneralButton from '@/instances/common/components/GeneralButton.vue';
 import HeaderArea from '@/instances/common/components/HeaderArea.vue';
-import SSOLogin from '@/instances/desktop/components/SSOLogin.vue';
+import StairwayDiscordCard from '@/instances/desktop/components/StairwayDiscordCard.vue';
+import { completeStairwaySignIn } from '@/composables/useStairwayAuth';
+import { loadSavedEnvironment, resolveEnvironmentUrls } from '@/lib/stairway';
+import { useRouter } from 'vue-router';
 
 // services
 import { AuthService, SettingsService, StudioService } from '@/services';
@@ -121,7 +113,8 @@ const emailError = ref('');
 const error = ref('');
 const isAwaitingResponse = ref(false);
 const isConnecting = ref(false);
-const loginMode = ref('cloud');
+const loginMode = ref('discord');
+const router = useRouter();
 const password = ref('');
 const projectDirectoryExists = ref(false);
 const studioUrl = ref('');
@@ -132,11 +125,10 @@ const username = ref('');
 const title = t('modals.loginTitle');
 
 // computed
-// Returns whether the email is valid.
+// Accepts bare Discord usernames or Clustta Login IDs.
 const isEmailValid = computed(() => {
-  if (!username.value) return false;
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(username.value);
+  const val = username.value.trim();
+  return val.length >= 2 && !/\s/.test(val);
 });
 
 // Returns whether the login form has valid values.
@@ -153,14 +145,41 @@ const isStudioUrlValid = computed(() => {
 
 // methods
 
-// Navigates back to cloud login, clearing studio state.
+// Navigates back to Discord sign-in, clearing studio state.
 const backToCloudLogin = () => {
-  loginMode.value = 'cloud';
+  loginMode.value = 'discord';
   studioUrl.value = '';
   studioUrlError.value = '';
   connectedServerName.value = '';
   connectionError.value = '';
   error.value = '';
+};
+
+const openManualStudioLogin = async () => {
+  const saved = loadSavedEnvironment();
+  const resolved = resolveEnvironmentUrls(saved.preset, saved.customAppUrl, saved.customStudioUrl);
+  studioUrl.value = resolved.studioUrl;
+  loginMode.value = 'studio-connect';
+  await connectToServer();
+};
+
+const handleDiscordSuccess = async (result) => {
+  error.value = '';
+  isAwaitingResponse.value = true;
+  try {
+    const token = result?.token;
+    if (token?.user && shouldResetWorkspace(token.user)) {
+      userStore.$reset();
+      projectStore.$reset();
+      trayStates.$reset();
+    }
+    modals.setModalVisibility('loginModal', false);
+    await completeStairwaySignIn(router, result);
+  } catch (err) {
+    console.error(err);
+    isAwaitingResponse.value = false;
+    error.value = err?.message || 'Failed to finish studio setup.';
+  }
 };
 
 // Closes the modal.
@@ -368,7 +387,7 @@ const validateEmail = () => {
     emailError.value = '';
     return;
   }
-  emailError.value = isEmailValid.value ? '' : 'Please enter a valid email address';
+  emailError.value = isEmailValid.value ? '' : 'Enter a valid username or Clustta Login ID';
 };
 
 // Validates the studio URL format.

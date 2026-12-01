@@ -61,6 +61,11 @@ func (a *AuthService) LoginWithSSO(authHost string, provider string) (auth_servi
 	return token, nil
 }
 
+// LoginWithDiscordSSO authenticates via Project Stairway's Discord OAuth flow.
+func (a *AuthService) LoginWithDiscordSSO(appUrl string, studioUrl string) (auth_service.DiscordSSOResult, error) {
+	return auth_service.LoginWithDiscordSSO(appUrl, studioUrl)
+}
+
 // IsOfflineMode checks if the current session is in offline mode.
 func (a *AuthService) IsOfflineMode() bool {
 	return auth_service.IsOfflineMode()

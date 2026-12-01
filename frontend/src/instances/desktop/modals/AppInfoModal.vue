@@ -1,45 +1,53 @@
 <template>
-
   <div class="modal-container" v-esc="closeModal">
     <div class="single-action-button close" @click="closeModal()">
       <img class="small-icons" src="/icons/close.svg">
     </div>
-    <HeaderArea :title="title" :icon="'clustta'" :showSearch="showSearch" />
+    <HeaderArea title="Clustta - Project Stairway" icon="clustta" :showSearch="showSearch" />
 
     <div class="general-container">
       <div class="version-info">
-        <div> {{ osAppLabel }} </div>
-        <div> {{ $t('modals.versionLabel') }} {{ clusttaVersion }} </div>
-        <div> {{ $t('modals.copyrightNotice', { year: currentYear }) }} </div>
-        <div> {{ $t('modals.trademarkNotice') }} </div>
+        <div>{{ osAppLabel }} (Project Stairway Custom Build)</div>
+        <div>{{ $t('modals.versionLabel') }} {{ clusttaVersion }}</div>
+        <div>Built on Clustta by Eaxum ({{ $t('modals.copyrightNotice', { year: currentYear }) }})</div>
+        <div class="muted-note">Licensed under GNU AGPLv3. {{ $t('modals.trademarkNotice') }}</div>
       </div>
 
       <div class="about-actions">
-        <ActionButton :label="$t('modals.sourceCode')" :showIcon="false" :buttonFunction="openSourceCode" />
+        <ActionButton label="Upstream (Eaxum)" :showIcon="false" :buttonFunction="openUpstreamCode" />
+        <ActionButton label="Stairway Fork" :showIcon="false" :buttonFunction="openStairwayCode" />
         <ActionButton :label="$t('modals.viewFullNotices')" :showIcon="false" :buttonFunction="displayLicenses" />
       </div>
 
       <div class="update-row">
         <span v-if="updateStore.checked" class="update-status">{{ updateStatus }}</span>
-        <GeneralButton :colored="false" :label="$t('modals.checkForUpdate')" :fullWidth="false" :buttonFunction="checkForUpdate" :loading="updateStore.isChecking" />
+        <GeneralButton
+          v-if="updateStore.isUpdateAvailable"
+          colored
+          label="Install Update"
+          :fullWidth="false"
+          :buttonFunction="openUpdateModal"
+        />
+        <GeneralButton
+          :colored="false"
+          :label="$t('modals.checkForUpdate')"
+          :fullWidth="false"
+          :buttonFunction="checkForUpdate"
+          :loading="updateStore.isChecking"
+        />
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-// imports
 import { computed, onMounted, ref } from 'vue';
 import { Browser } from '@wailsio/runtime';
 import { useI18n } from 'vue-i18n';
 import utils from '@/services/utils';
-
-// components
 import ActionButton from '@/instances/desktop/components/ActionButton.vue';
 import GeneralButton from '@/instances/common/components/GeneralButton.vue';
 import HeaderArea from '@/instances/common/components/HeaderArea.vue';
-
-// stores
 import { useDesktopModalStore } from '@/stores/desktopModals';
 import { usePlatformStore } from '@/stores/platform';
 import { useUpdateStore } from '@/stores/updates';
@@ -49,15 +57,10 @@ const modals = useDesktopModalStore();
 const platformStore = usePlatformStore();
 const updateStore = useUpdateStore();
 
-// refs
 const clusttaVersion = ref('');
-
-// constants
 const showSearch = false;
-const title = t('modals.clusttaApp');
 const currentYear = new Date().getFullYear();
 
-// computed properties
 const osAppLabel = computed(() => {
   if (platformStore.isMac) return t('modals.clusttaForMac');
   if (platformStore.isLinux) return t('modals.clusttaForLinux');
@@ -71,25 +74,13 @@ const updateStatus = computed(() => {
   return t('modals.upToDate');
 });
 
-// methods
-// Closes the modal.
-const closeModal = () => {
-  modals.disableAllModals();
-};
-
-// Checks for an available update.
-const checkForUpdate = async () => {
-  await updateStore.checkForUpdate();
-};
-
+const closeModal = () => modals.disableAllModals();
+const checkForUpdate = async () => await updateStore.checkForUpdate({ openIfRequired: true });
+const openUpdateModal = () => updateStore.openUpdateModal();
 const displayLicenses = () => modals.setModalVisibility('openSourceLicensesModal', true);
+const openUpstreamCode = () => Browser.OpenURL('https://github.com/eaxum/clustta-client');
+const openStairwayCode = () => Browser.OpenURL('https://github.com/SeraphInteractive/clustta-client');
 
-const openSourceCode = () => {
-  const versionPath = clusttaVersion.value ? `/tree/v${clusttaVersion.value}` : '';
-  Browser.OpenURL(`https://github.com/eaxum/clustta-client${versionPath}`);
-};
-
-// lifecycle hooks
 onMounted(async () => {
   await platformStore.initialize();
   clusttaVersion.value = await utils.getRawClusttaVersion();
@@ -114,8 +105,8 @@ onMounted(async () => {
 }
 
 .version-info {
-  gap: .2rem;
-  font-size: 14px;
+  gap: .25rem;
+  font-size: 13.5px;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -123,8 +114,13 @@ onMounted(async () => {
   color: var(--text);
 }
 
+.muted-note {
+  font-size: 12px;
+  opacity: 0.68;
+}
+
 .general-container {
-  gap: .3rem;
+  gap: .5rem;
   padding-top: .5rem;
   align-items: flex-start;
 }
@@ -133,6 +129,7 @@ onMounted(async () => {
   gap: .5rem;
   width: 100%;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
 }
 
@@ -151,6 +148,3 @@ onMounted(async () => {
   margin-right: auto;
 }
 </style>
-
-
-

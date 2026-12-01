@@ -13,42 +13,20 @@
 
       <div class="auth-container">
 
-        <!-- Cloud login -->
-        <template v-if="loginMode === 'cloud'">
+        <!-- Discord SSO login (Project Stairway default) -->
+        <template v-if="loginMode === 'cloud' || loginMode === 'discord'">
           <AuthLoader v-if="isInitializing" :status="loadingStatus" />
 
           <template v-else>
           <div class="auth-form-container">
-            <form @submit.prevent="handleLogin" class="auth-form">
-              <FormInput v-model="loginForm.email" :placeholder="$t('auth.login.usernamePlaceholder')" />
+            <StairwayDiscordCard @success="handleDiscordSuccess" @error="handleSSOError" @status="setStatus" />
 
-              <FormInput v-model="loginForm.password" :placeholder="$t('auth.login.passwordPlaceholder')" isSecret @keydown.enter="handleEnterKey" />
-
-              <div @click="showResetPassword" class="forgot-password-link">
-                {{ $t('auth.login.forgotPassword') }}
-              </div>
-
-              <button type="submit" class="submit-button display-font" :class="{ 'button-inactive': !isLoginFormFilled }">
-                <div v-if="!isAwaitingResponse">{{ $t('auth.login.loginButton') }}</div>
-                <ActionButton v-else :icon="getAppIcon('loading')" :isLoading="true" :showLabel="false" :noFilter="true" />
-              </button>
-
-              <div v-if="loadingStatus" class="loading-status">{{ loadingStatus }}</div>
-            </form>
-
-            <SSOLogin v-if="!isAwaitingResponse" mode="login" @success="handleSSOSuccess" @error="handleSSOError" />
-
+            <div v-if="loadingStatus" class="loading-status">{{ loadingStatus }}</div>
             <div v-if="error" class="error-message">{{ error }}</div>
           </div>
 
           <div v-if="!platformStore.isWeb && !isAwaitingResponse" class="additional-actions">
-            <div @click="setLoginMode('studio-connect')" class="studio-reveal-link">{{ $t('auth.login.connectToStudio') }}</div>
-          </div>
-
-          <div v-if="!isAwaitingResponse" class="additional-actions">
-            <div @click="toggleLogin" class="signup-toggle">
-              {{ $t('auth.login.noAccount') }}&nbsp;<span class="bold">{{ $t('auth.login.signUpLink') }}</span>
-            </div>
+            <div @click="openManualStudioLogin" class="studio-reveal-link">Manual connect key (advanced)</div>
           </div>
           </template>
         </template>
@@ -67,7 +45,7 @@
           </div>
 
           <div class="additional-actions">
-            <div @click="setLoginMode('cloud')" class="back-link">{{ $t('auth.login.loginToCloud') }}</div>
+            <div @click="setLoginMode('discord')" class="back-link">Back to Discord sign-in</div>
           </div>
         </template>
 
@@ -86,9 +64,9 @@
             </div>
 
             <form @submit.prevent="handleLogin" class="auth-form">
-              <FormInput v-model="loginForm.email" :placeholder="$t('auth.login.usernamePlaceholder')" />
+              <FormInput v-model="loginForm.email" placeholder="Discord username or Clustta Login ID" />
 
-              <FormInput v-model="loginForm.password" :placeholder="$t('auth.login.passwordPlaceholder')" isSecret @keydown.enter="handleEnterKey" />
+              <FormInput v-model="loginForm.password" placeholder="Single-use Connect Key" isSecret @keydown.enter="handleEnterKey" />
 
               <button type="submit" class="submit-button display-font" :class="{ 'button-inactive': !isLoginFormFilled }">
                 <div v-if="!isAwaitingResponse">{{ $t('auth.login.loginButton') }}</div>
@@ -102,11 +80,7 @@
           </div>
 
           <div v-if="!isAwaitingResponse" class="additional-actions">
-            <div @click="goToStudioSignUp" class="back-link">
-              {{ $t('auth.login.signUpToStudio') }}
-            </div>
-
-            <div @click="backToCloudLogin" class="back-link">{{ $t('auth.login.loginToCloud') }}</div>
+            <div @click="backToCloudLogin" class="back-link">Back to Discord sign-in</div>
           </div>
         </template>
 
@@ -129,7 +103,9 @@ import ActionButton from '@/instances/desktop/components/ActionButton.vue';
 import AuthLoader from '@/instances/desktop/components/AuthLoader.vue';
 import ClusttaLogo from '@/instances/common/components/ClusttaLogo.vue';
 import FormInput from '@/instances/desktop/components/FormInput.vue';
-import SSOLogin from '@/instances/desktop/components/SSOLogin.vue';
+import StairwayDiscordCard from '@/instances/desktop/components/StairwayDiscordCard.vue';
+import { completeStairwaySignIn } from '@/composables/useStairwayAuth';
+import { loadSavedEnvironment, resolveEnvironmentUrls } from '@/lib/stairway';
 
 // services
 import { AuthService, SettingsService, StudioService } from '@/services';
@@ -171,7 +147,7 @@ const isAwaitingResponse = ref(false);
 const isConnecting = ref(false);
 const isInitializing = ref(false);
 const loadingStatus = ref('');
-const loginMode = ref('cloud');
+const loginMode = ref('discord');
 const studioUrl = ref('');
 const studioUrlError = ref('');
 
@@ -197,14 +173,42 @@ const isUrlValid = computed(() => {
 
 // methods
 
-// Navigates back to cloud login, clearing studio state.
+// Navigates back to Discord login, clearing studio state.
 const backToCloudLogin = () => {
-  loginMode.value = 'cloud';
+  loginMode.value = 'discord';
   studioUrl.value = '';
   studioUrlError.value = '';
   connectedServerName.value = '';
   connectionError.value = '';
   error.value = '';
+};
+
+const setStatus = (msg) => {
+  loadingStatus.value = msg;
+  error.value = '';
+};
+
+const openManualStudioLogin = async () => {
+  const saved = loadSavedEnvironment();
+  const resolved = resolveEnvironmentUrls(saved.preset, saved.customAppUrl, saved.customStudioUrl);
+  studioUrl.value = resolved.studioUrl;
+  loginMode.value = 'studio-connect';
+  await connectToServer();
+};
+
+const handleDiscordSuccess = async (result) => {
+  error.value = '';
+  isInitializing.value = true;
+  try {
+    await completeStairwaySignIn(router, result, {
+      onProgress: (msg) => { loadingStatus.value = msg; },
+    });
+  } catch (err) {
+    console.error(err);
+    isInitializing.value = false;
+    loadingStatus.value = '';
+    error.value = err?.message || 'Failed to finish studio setup.';
+  }
 };
 
 // Connects to the studio server and retrieves its info.
@@ -442,6 +446,8 @@ onMounted(async () => {
     connectedServerName.value = queryName || queryUrl;
     loginMode.value = 'studio-login';
     await connectToServer();
+  } else if (route.query.mode === 'manual') {
+    await openManualStudioLogin();
   }
 })
 </script>

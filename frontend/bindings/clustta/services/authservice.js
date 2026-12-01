@@ -139,6 +139,18 @@ export function Login(username, password) {
 }
 
 /**
+ * LoginWithDiscordSSO authenticates via Project Stairway's Discord OAuth flow.
+ * @param {string} appUrl
+ * @param {string} studioUrl
+ * @returns {$CancellablePromise<auth_service$0.DiscordSSOResult>}
+ */
+export function LoginWithDiscordSSO(appUrl, studioUrl) {
+    return $Call.ByID(2126299465, appUrl, studioUrl).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType2($result);
+    }));
+}
+
+/**
  * LoginWithHost authenticates a user against a specified authentication host.
  * authMode should be "global", "studio", or "offline".
  * Returns the authentication token or an error if login fails.
@@ -299,3 +311,4 @@ export function VerifyOTP(email, token) {
 // Private type creation functions
 const $$createType0 = auth_service$0.User.createFrom;
 const $$createType1 = auth_service$0.Token.createFrom;
+const $$createType2 = auth_service$0.DiscordSSOResult.createFrom;

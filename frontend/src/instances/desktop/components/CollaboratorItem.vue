@@ -10,7 +10,7 @@
         <div class="collaborator-item-content">
           <div class="collaborator-item-details">
             <div class="collaborator-item-name">{{ userFullName }}</div>
-            <div class="collaborator-item-email">{{ collaborator.email }}</div>
+            <div class="collaborator-item-email">{{ displaySubtitle }}</div>
           </div>
         </div>
 
@@ -47,6 +47,8 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Browser } from "@wailsio/runtime";
+import { formatDisplayHandle, formatStairwayRole, isSyntheticStairwayEmail } from '@/lib/stairway';
+import { useStairwayStore } from '@/stores/stairway';
 
 // components
 import ActionButton from '@/instances/desktop/components/ActionButton.vue';
@@ -70,6 +72,7 @@ const notificationStore = useNotificationStore();
 const projectStore = useProjectStore();
 const studioStore = useStudioStore();
 const userStore = useUserStore();
+const stairwayStore = useStairwayStore();
 
 const { t } = useI18n();
 
@@ -109,8 +112,21 @@ const isCurrentUser = computed(() => {
   return userStore.user?.id === props.collaborator.id;
 });
 
+const matchedMember = computed(() => stairwayStore.findMemberForCollaborator(props.collaborator));
+
 const userFullName = computed(() => {
-  return `${props.collaborator.first_name} ${props.collaborator.last_name}`;
+  if (matchedMember.value) return `@${matchedMember.value.username}`;
+  if (isSyntheticStairwayEmail(props.collaborator?.email)) {
+    return formatDisplayHandle(props.collaborator);
+  }
+  const full = `${props.collaborator.first_name || ''} ${props.collaborator.last_name || ''}`.replace(/\s*-\s*$/, '').trim();
+  return full || formatDisplayHandle(props.collaborator);
+});
+
+const displaySubtitle = computed(() => {
+  if (matchedMember.value) return formatStairwayRole(matchedMember.value.role);
+  if (!isSyntheticStairwayEmail(props.collaborator?.email)) return props.collaborator.email;
+  return displayRole.value || 'Discord contributor';
 });
 
 // methods

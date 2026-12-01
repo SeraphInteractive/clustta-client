@@ -6,6 +6,76 @@
 // @ts-ignore: Unused imports
 import { Create as $Create } from "@wailsio/runtime";
 
+/**
+ * DiscordSSOResult carries the Clustta session and Stairway metadata from loopback Discord SSO.
+ */
+export class DiscordSSOResult {
+    /**
+     * Creates a new DiscordSSOResult instance.
+     * @param {Partial<DiscordSSOResult>} [$$source = {}] - The source object to create the DiscordSSOResult.
+     */
+    constructor($$source = {}) {
+        if (!("token" in $$source)) {
+            /**
+             * @member
+             * @type {Token}
+             */
+            this["token"] = (new Token());
+        }
+        if (!("studio_url" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["studio_url"] = "";
+        }
+        if (!("project_name" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["project_name"] = "";
+        }
+        if (!("app_url" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["app_url"] = "";
+        }
+        if (!("discord_username" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["discord_username"] = "";
+        }
+        if (!("linked" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["linked"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new DiscordSSOResult instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {DiscordSSOResult}
+     */
+    static createFrom($$source = {}) {
+        const $$createField0_0 = $$createType0;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("token" in $$parsedSource) {
+            $$parsedSource["token"] = $$createField0_0($$parsedSource["token"]);
+        }
+        return new DiscordSSOResult(/** @type {Partial<DiscordSSOResult>} */($$parsedSource));
+    }
+}
+
 export class Token {
     /**
      * Creates a new Token instance.
@@ -36,7 +106,7 @@ export class Token {
      * @returns {Token}
      */
     static createFrom($$source = {}) {
-        const $$createField1_0 = $$createType0;
+        const $$createField1_0 = $$createType1;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("user" in $$parsedSource) {
             $$parsedSource["user"] = $$createField1_0($$parsedSource["user"]);
@@ -113,4 +183,5 @@ export class User {
 }
 
 // Private type creation functions
-const $$createType0 = User.createFrom;
+const $$createType0 = Token.createFrom;
+const $$createType1 = User.createFrom;

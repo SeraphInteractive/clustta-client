@@ -28,13 +28,13 @@
 
           <ProfileCard v-if="showSecuritySection" :title="$t('menus.accountSettings')">
             <div class="account-details">
-              <div class="account-detail-row">
+              <div v-if="!isSyntheticStairwayEmail(formData.email)" class="account-detail-row">
                 <span class="account-detail-label">{{ $t('stages.email') }}</span>
                 <span class="account-detail-value">{{ formData.email }}</span>
               </div>
               <div class="account-detail-row">
                 <span class="account-detail-label">{{ $t('stages.username') }}</span>
-                <span class="account-detail-value">{{ formData.username }}</span>
+                <span class="account-detail-value">@{{ formData.username }}</span>
               </div>
             </div>
           </ProfileCard>
@@ -84,6 +84,7 @@
                   />
                   
                   <FormInput
+                    v-if="!isSyntheticStairwayEmail(formData.email)"
                     v-model="formData.email"
                     :label="$t('stages.email')"
                     type="email"
@@ -392,6 +393,7 @@ import LinksManager from '@/instances/desktop/components/LinksManager.vue';
 import ContributionGraph from '@/instances/desktop/components/ContributionGraph.vue';
 import ToggleSwitch from '@/instances/common/components/ToggleSwitch.vue';
 import utils from '@/services/utils';
+import { isSyntheticStairwayEmail } from '@/lib/stairway';
 
 // Stores
 const accountStore = useAccountStore();

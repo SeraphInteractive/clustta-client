@@ -1,6 +1,8 @@
 <template>
   <div class="settings-component-root">
     <div class="settings-component-container">
+      <StairwayRosterList v-if="stairwayStore.linked" />
+      <template v-else>
       <div class="asset-header">
         <div class="create-menu">
           <ActionButton v-if="projectStore.isCloudHosted || userStore.canDo('add_user')" :isDisabled="studioInactive || personalCollaboratorLimitReached" :icon="getAppIcon('person-plus')" :label="$t('settings.addCollaborator')" :showLabel="true"
@@ -29,6 +31,7 @@
         </div>
       </div>
       <PageState v-else :message="message()" :illustration="illustration()" />
+      </template>
 
     </div>
   </div>
@@ -50,12 +53,14 @@ import { useProjectStore } from '@/stores/projects';
 import { useTrayStates } from '@/stores/TrayStates';
 
 // components
-import ActionButton from '@/instances/desktop/components/ActionButton.vue';
+import ActionBar from '@/instances/desktop/components/ActionBar.vue';
+import StairwayRosterList from '@/instances/desktop/components/StairwayRosterList.vue';
 import CollaboratorItem from '@/instances/desktop/components/CollaboratorItem.vue';
 import SearchBar from '@/instances/desktop/components/SearchBar.vue';
 import PageState from '@/instances/common/components/PageState.vue';
 import { useDesktopModalStore } from '@/stores/desktopModals';
 import { useIconStore } from '@/stores/icons';
+import { useStairwayStore } from '@/stores/stairway';
 import { useUserStore } from '@/stores/users';
 
 
@@ -66,6 +71,7 @@ const iconStore = useIconStore();
 const modals = useDesktopModalStore();
 const notificationStore = useNotificationStore();
 const projectStore = useProjectStore();
+const stairwayStore = useStairwayStore();
 const trayStates = useTrayStates();
 const userStore = useUserStore();
 

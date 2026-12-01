@@ -106,31 +106,47 @@ export const useAccountStore = defineStore('accounts', {
         // Load auth context first
         await this.loadAuthContext();
         
-        // Get all stored accounts and active account
+        // Get all stored accounts (with Stairway context) and active account
         const [accountsData, activeAccountData] = await Promise.all([
-          AccountService.GetAllAccounts(),
+          AccountService.GetAllAccountsWithContext().catch(() => AccountService.GetAllAccounts()),
           AccountService.GetActiveAccount()
         ]);
 
-
         // Convert to array format expected by the UI
-        const accountArray = Object.values(accountsData).map(token => ({
-          id: token.user.id,
-          first_name: token.user.first_name,
-          last_name: token.user.last_name,
-          email: token.user.email,
-          username: token.user.username,
-          photo: token.user.photo,
-          session_id: token.session_id,
-          last_used: new Date(), // Could be enhanced to track actual last used time
-          expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
-          is_active: token.user.id === activeAccountData?.user?.id
-        }));
+        const accountArray = Object.values(accountsData).map((entry) => {
+          const user = entry.user || entry;
+          const userId = entry.user_id || user.id;
+          return {
+            id: userId,
+            first_name: entry.first_name ?? user.first_name,
+            last_name: entry.last_name ?? user.last_name,
+            email: entry.email ?? user.email,
+            username: entry.username ?? user.username,
+            discord_username: entry.discord_username || '',
+            has_stairway_link: !!entry.has_stairway_link,
+            stairway_app_url: entry.stairway_app_url || '',
+            photo: user.photo ?? null,
+            session_id: entry.session_id,
+            last_used: new Date(),
+            expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+            is_active: userId === activeAccountData?.user?.id,
+          };
+        });
 
         this.accounts = accountArray;
         this.activeAccount = activeAccountData;
         this.isLoaded = true;
         this.lastUpdated = new Date();
+
+        if (this.authMode !== 'offline') {
+          import('@/stores/stairway').then(({ useStairwayStore }) => {
+            useStairwayStore().initialize().catch(() => {});
+          });
+        } else {
+          import('@/stores/stairway').then(({ useStairwayStore }) => {
+            useStairwayStore().reset();
+          });
+        }
 
       } catch (error) {
         this.accounts = [];

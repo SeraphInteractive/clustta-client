@@ -17,6 +17,7 @@ import { useEntitlementStore } from '@/stores/entitlements';
 import { useMenu } from '@/stores/menu';
 import { useProjectStore } from '@/stores/projects';
 import { useSettingsStore } from '@/stores/settings';
+import { useStairwayStore } from '@/stores/stairway';
 
 const DEFAULT_PAGE_ID = 'studio';
 
@@ -24,6 +25,7 @@ const entitlementStore = useEntitlementStore();
 const menu = useMenu();
 const projectStore = useProjectStore();
 const settings = useSettingsStore();
+const stairwayStore = useStairwayStore();
 const pageListRoot = ref(null);
 const activePageId = ref(DEFAULT_PAGE_ID);
 
@@ -31,6 +33,7 @@ const availablePages = computed(() => {
 	return getAvailableStudioSettingsPages({
 		canCollaborate: entitlementStore.canCollaborate,
 		isCloudHosted: projectStore.isCloudHosted,
+		canManageStairwayRoles: stairwayStore.canManageRoles,
 	});
 });
 

@@ -192,6 +192,7 @@ func main() {
 			application.NewService(&services.ProjectService{}),
 			application.NewService(&services.SettingsService{}),
 			application.NewService(&services.ShareService{}),
+			application.NewService(&services.StairwayService{}),
 			application.NewService(&services.StatusService{}),
 			application.NewService(&services.StudioService{}),
 			application.NewService(&services.StudioIntegrationService{}),

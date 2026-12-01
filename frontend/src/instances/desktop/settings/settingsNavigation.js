@@ -63,10 +63,10 @@ export const studioSettingsPages = [
   { id: 'studiointegrations', nameKey: 'settings.studioIntegrations', icon: 'jigsaw', group: 'connections', component: StudioIntegrations },
 ];
 
-export const getAvailableStudioSettingsPages = ({ canCollaborate, isCloudHosted }) => {
+export const getAvailableStudioSettingsPages = ({ canCollaborate, isCloudHosted, canManageStairwayRoles = false }) => {
   return studioSettingsPages.filter((page) => {
     if (page.id === 'studioprojects') return !isCloudHosted;
-    if (page.id === 'studiocollaborators') return canCollaborate;
+    if (page.id === 'studiocollaborators') return canCollaborate || canManageStairwayRoles;
     return true;
   });
 };

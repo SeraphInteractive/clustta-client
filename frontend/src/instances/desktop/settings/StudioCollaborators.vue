@@ -1,6 +1,8 @@
 <template>
   <div class="settings-component-root">
     <div class="settings-component-container">
+      <StairwayRosterList v-if="stairwayStore.linked" />
+      <template v-else>
 
         <div class="asset-header">
 			<div class="create-menu">
@@ -29,7 +31,7 @@
             </div>
         </div>
         <PageState v-else :message="message()" :illustration="illustration()" />
-
+      </template>
 
     </div>
   </div>
@@ -45,12 +47,14 @@ import { useIconStore } from '@/stores/icons';
 import { useNotificationStore } from '@/stores/notifications';
 import { useUserStore } from '@/stores/users';
 import { useDesktopModalStore } from '@/stores/desktopModals';
+import { useStairwayStore } from '@/stores/stairway';
 import { useI18n } from 'vue-i18n';
 
 // store imports
 import { useProjectStore } from '@/stores/projects';
 
 // components
+import StairwayRosterList from '@/instances/desktop/components/StairwayRosterList.vue';
 import CollaboratorItem from '@/instances/desktop/components/CollaboratorItem.vue';
 import ActionButton from '@/instances/desktop/components/ActionButton.vue'
 import AssetListSkeleton from '@/instances/desktop/components/AssetListSkeleton.vue'
@@ -65,6 +69,7 @@ const entitlementStore = useEntitlementStore();
 const iconStore = useIconStore();
 const notificationStore = useNotificationStore();
 const userStore = useUserStore();
+const stairwayStore = useStairwayStore();
 const modals = useDesktopModalStore();
 const isLoading = ref(true);
 

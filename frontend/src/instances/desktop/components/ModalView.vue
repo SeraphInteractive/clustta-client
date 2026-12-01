@@ -98,6 +98,9 @@ import StatusMappingModal from '@/instances/desktop/modals/StatusMappingModal.vu
 
 // components - diagnostics
 import SubmitDiagnosticsModal from '@/instances/desktop/modals/SubmitDiagnosticsModal.vue';
+import UpdateModal from '@/instances/desktop/modals/UpdateModal.vue';
+import StairwayOverrideModal from '@/instances/desktop/settings/modals/StairwayOverrideModal.vue';
+import GrantAccessModal from '@/instances/desktop/settings/modals/GrantAccessModal.vue';
 
 // components - image viewer
 import ImageViewerModal from '@/instances/desktop/modals/ImageViewerModal.vue';
@@ -200,6 +203,11 @@ const modalComponents = {
 
   // plans
   clusttaCloudModal: ClusttaCloudModal,
+
+  // diagnostics & stairway
+  updateModal: UpdateModal,
+  stairwayOverrideModal: StairwayOverrideModal,
+  stairwayGrantModal: GrantAccessModal,
 
   // integrations
   directoryMappingModal: DirectoryMappingModal,

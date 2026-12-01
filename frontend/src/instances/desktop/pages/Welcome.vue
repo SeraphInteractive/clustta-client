@@ -1,80 +1,54 @@
 <template>
   <div class="page-root welcome-page-root">
-
     <div class="auth-root">
-
-      <!-- header -->
       <div class="header-container">
         <ClusttaLogo :colored="true" :inverted="true" />
-        <div class="auth-header">{{ $t('auth.welcome.title') }}</div>
+        <div class="auth-header">Project Stairway</div>
+        <div class="stairway-sub">Clustta 3D Studio Desktop</div>
       </div>
 
       <div class="auth-container">
-
-        <!-- path cards -->
         <div class="welcome-cards-container">
-
-          <div class="welcome-subheader">{{ $t('auth.welcome.subtitle') }}</div>
-
-          <!-- Path A: Work Locally (desktop only) -->
-          <OptionCard v-if="!platformStore.isWeb" :icon="getAppIcon('monitor')" :title="$t('auth.welcome.localTitle')" :description="$t('auth.welcome.localDescription')" :loading="isEnablingOffline" @select="enableOfflineMode" />
-
-          <!-- Path B: Personal + Collaborate -->
-          <OptionCard :icon="getAppIcon('website')" :title="$t('auth.welcome.personalTitle')" :description="$t('auth.welcome.personalDescription')" @select="goToSignUp" />
-
-          <!-- Path C: Team / Studio (ClusttaCloud) -->
-          <OptionCard :icon="getAppIcon('clustta')" :title="$t('auth.welcome.teamTitle')" :description="$t('auth.welcome.teamDescription')" @select="goToStudioSetup" />
-
-          <!-- Path D: Studio Server (self-hosted) -->
-          <OptionCard v-if="!platformStore.isWeb" :icon="getAppIcon('stall')" :title="$t('auth.welcome.studioTitle')" :description="$t('auth.welcome.studioDescription')" @select="goToSelfHosted" />
-
-        </div>
-
-        <!-- existing account link -->
-        <div class="welcome-footer">
-          <div @click="goToLogin" class="signin-link">
-            {{ $t('auth.welcome.haveAccount') }}&nbsp;<span class="bold">{{ $t('auth.welcome.signInLink') }}</span>
+          <div class="welcome-panel">
+            <StairwayDiscordCard @success="handleDiscordSuccess" @error="handleDiscordError" @status="setStatus" />
           </div>
+
+          <OptionCard
+            v-if="!platformStore.isWeb"
+            :icon="getAppIcon('monitor')"
+            :title="$t('auth.welcome.localTitle')"
+            :description="$t('auth.welcome.localDescription')"
+            :loading="isEnablingOffline"
+            @select="enableOfflineMode"
+          />
         </div>
 
-        <!-- loading status -->
+        <div class="welcome-footer">
+          <div @click="goToManualLogin" class="signin-link">
+            Have a manual key?&nbsp;<span class="bold">Manual login</span>
+          </div>
+          <button type="button" class="credit-link" @click="openEaxumRepo">
+            Built on Clustta by Eaxum (AGPLv3)
+          </button>
+        </div>
+
         <div v-if="loadingStatus" class="loading-status">{{ loadingStatus }}</div>
-
-        <!-- error -->
         <div v-if="error" class="error-message">{{ error }}</div>
-
       </div>
-
     </div>
-
   </div>
 </template>
 
 <script setup>
-// imports
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-
-// components
+import { Browser } from '@wailsio/runtime';
+import { completeStairwaySignIn } from '@/composables/useStairwayAuth';
 import ClusttaLogo from '@/instances/common/components/ClusttaLogo.vue';
 import OptionCard from '@/instances/common/components/OptionCard.vue';
-
-// services
+import StairwayDiscordCard from '@/instances/desktop/components/StairwayDiscordCard.vue';
 import { AuthService, SettingsService } from '@/services';
-
-// stores
-const accountStore = useAccountStore();
-const iconStore = useIconStore();
-const modals = useDesktopModalStore();
-const notificationStore = useNotificationStore();
-const platformStore = usePlatformStore();
-const projectStore = useProjectStore();
-const themeStore = useThemeStore();
-const trayStates = useTrayStates();
-const userStore = useUserStore();
-
-// store imports
 import { useAccountStore } from '@/stores/accounts';
 import { useDesktopModalStore } from '@/stores/desktopModals';
 import { useIconStore } from '@/stores/icons';
@@ -86,21 +60,51 @@ import { useTrayStates } from '@/stores/TrayStates';
 import { useUserStore } from '@/stores/users';
 import { markStoresInitialized } from '@/router';
 
+const accountStore = useAccountStore();
+const iconStore = useIconStore();
+const modals = useDesktopModalStore();
+const notificationStore = useNotificationStore();
+const platformStore = usePlatformStore();
+const projectStore = useProjectStore();
+const themeStore = useThemeStore();
+const trayStates = useTrayStates();
+const userStore = useUserStore();
+
 const router = useRouter();
 const { t } = useI18n();
 
-// refs
 const error = ref('');
 const isAwaitingResponse = ref(false);
 const isEnablingOffline = ref(false);
 const loadingStatus = ref('');
 
-// methods/functions
+const getAppIcon = (iconName) => iconStore.getAppIcon(iconName);
+const setStatus = (msg) => { loadingStatus.value = msg; error.value = ''; };
 
-// Enables offline mode and navigates to the home screen.
+const handleDiscordSuccess = async (result) => {
+  if (isAwaitingResponse.value) return;
+  isAwaitingResponse.value = true;
+  error.value = '';
+  try {
+    await completeStairwaySignIn(router, result, {
+      onProgress: (msg) => { loadingStatus.value = msg; },
+    });
+  } catch (err) {
+    console.error('Discord sign-in initialization failed:', err);
+    error.value = err?.message || 'Failed to finish studio setup.';
+    loadingStatus.value = '';
+  } finally {
+    isAwaitingResponse.value = false;
+  }
+};
+
+const handleDiscordError = (message) => {
+  loadingStatus.value = '';
+  error.value = message;
+};
+
 const enableOfflineMode = async () => {
   if (isAwaitingResponse.value) return;
-
   isAwaitingResponse.value = true;
   isEnablingOffline.value = true;
   error.value = '';
@@ -108,23 +112,20 @@ const enableOfflineMode = async () => {
 
   try {
     await AuthService.EnableOfflineMode();
-
     userStore.user = {
       id: 'offline-user',
       username: 'offline',
       email: 'offline@local',
       first_name: 'Offline',
       last_name: 'User',
-      photo: null
+      photo: null,
     };
     userStore.isUserAuthenticated = true;
 
     loadingStatus.value = t('auth.login.loadingAccount');
     await accountStore.initialize();
-
     loadingStatus.value = t('auth.login.applyingTheme');
     await themeStore.initializeTheme();
-
     loadingStatus.value = t('auth.login.loadingStudios');
     await projectStore.loadStudios();
 
@@ -138,54 +139,20 @@ const enableOfflineMode = async () => {
     }
 
     markStoresInitialized();
-
-    notificationStore.addNotification(
-      t('auth.login.offlineModeTitle'),
-      t('auth.login.offlineModeMessage'),
-      'success'
-    );
+    notificationStore.addNotification(t('auth.login.offlineModeTitle'), t('auth.login.offlineModeMessage'), 'success');
     router.push('/');
   } catch (err) {
     console.error('Failed to enable offline mode:', err);
     error.value = t('auth.login.offlineModeFailed');
     loadingStatus.value = '';
-    notificationStore.errorNotification(
-      t('auth.login.offlineModeErrorTitle'),
-      t('auth.login.offlineModeErrorMessage')
-    );
   } finally {
     isAwaitingResponse.value = false;
     isEnablingOffline.value = false;
   }
 };
 
-// Returns the app icon for the given icon name.
-const getAppIcon = (iconName) => {
-  return iconStore.getAppIcon(iconName);
-};
-
-// Navigates to the login page.
-const goToLogin = () => {
-  router.push('/auth/login');
-};
-
-// Navigates to the sign up page.
-const goToSignUp = () => {
-  accountStore.onboardingIntent = 'personal';
-  router.push('/auth/signup');
-};
-
-// Navigates to signup with studio intent for ClusttaCloud team creation.
-const goToStudioSetup = () => {
-  accountStore.onboardingIntent = 'studio';
-  router.push('/auth/signup');
-};
-
-// Navigates directly to studio setup for self-hosted server registration.
-const goToSelfHosted = () => {
-  accountStore.onboardingIntent = 'self-hosted';
-  router.push('/auth/studio-setup');
-};
+const goToManualLogin = () => router.push({ path: '/auth/login', query: { mode: 'manual' } });
+const openEaxumRepo = () => Browser.OpenURL('https://github.com/eaxum/clustta-client');
 </script>
 
 <style scoped>
@@ -198,17 +165,17 @@ const goToSelfHosted = () => {
   align-items: center;
   height: 100%;
   flex-direction: column;
+  justify-content: center;
+  color: var(--text);
   background-color: var(--surface-1);
-  overflow: hidden;
   overflow-y: auto;
 }
 
-.welcome-subheader {
+.stairway-sub {
   font-size: 0.9rem;
   color: var(--text);
   opacity: 0.6;
-  text-align: left;
-  font-weight: 300;
+  margin-top: 0.25rem;
 }
 
 .welcome-cards-container {
@@ -219,48 +186,52 @@ const goToSelfHosted = () => {
   min-width: 400px;
 }
 
-
+.welcome-panel {
+  padding: 1rem;
+  border-radius: var(--large-radius);
+  background-color: var(--surface-2);
+  border: 1px solid var(--surface-4);
+}
 
 .welcome-footer {
   display: flex;
-  box-sizing: border-box;
-  padding: 0.5rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.65rem 0.5rem 0.2rem;
   align-items: center;
   justify-content: center;
   width: 100%;
-  font-weight: 300;
-  font-size: 14px;
+  font-size: 13px;
 }
 
-.signin-link {
+.signin-link,
+.credit-link {
+  background: none;
+  border: none;
   color: var(--text);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 300;
   opacity: 0.6;
   cursor: pointer;
   transition: opacity 0.2s;
 }
 
-.signin-link:hover {
-  opacity: 1;
+.credit-link {
+  font-size: 11.5px;
+  opacity: 0.48;
+  text-decoration: underline;
 }
 
-.button-inactive {
-  opacity: 0.5;
-  pointer-events: none;
+.signin-link:hover,
+.credit-link:hover {
+  opacity: 0.95;
 }
 
 .loading-status {
   text-align: center;
   font-size: 0.85rem;
   color: var(--text);
-  opacity: 0.7;
-  animation: pulse 1.5s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 0.9; }
+  opacity: 0.75;
 }
 
 @media (max-width: 768px) {

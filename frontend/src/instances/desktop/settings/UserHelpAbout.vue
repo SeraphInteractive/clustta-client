@@ -85,8 +85,15 @@ const aboutItems = computed(() => [
   {
     id: 'source-code',
     icon: getAppIcon('code-bracket'),
-    label: t('settings.sourceCode'),
-    description: t('settings.sourceCodeDescription'),
+    label: 'Upstream Source (Eaxum)',
+    description: 'Original Clustta Desktop by Eaxum on GitHub (AGPLv3)',
+    actionLabel: t('common.open'),
+  },
+  {
+    id: 'stairway-fork',
+    icon: getAppIcon('code-bracket'),
+    label: 'Project Stairway Fork',
+    description: 'Custom Stairway Discord SSO, Role Granter & Updater branch',
     actionLabel: t('common.open'),
   },
 ]);
@@ -106,6 +113,7 @@ const runAboutAction = (itemId) => {
     return;
   }
   if (itemId === 'source-code') openResource('https://github.com/eaxum/clustta-client');
+  if (itemId === 'stairway-fork') openResource('https://github.com/SeraphInteractive/clustta-client');
 };
 
 onMounted(async () => {

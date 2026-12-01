@@ -139,11 +139,14 @@ jobs:
             SHA[$key]="$sha"
           done < assets.tsv
 
+          RELEASE_NOTES=$(gh api "repos/${REPO}/releases/tags/${TAG}" --jq '.body // ""')
+
           {
             echo "{"
             echo "  \"version\": \"${VERSION}\","
             echo "  \"minimum_version\": \"${MINIMUM_VERSION:-}\","
             echo "  \"notes_url\": \"https://github.com/${REPO}/releases/tag/${TAG}\","
+            printf '  "release_notes": %s,\n' "$(printf '%s' "$RELEASE_NOTES" | jq -Rs .)"
             echo "  \"platforms\": {"
             sep=""
             for key in windows darwin linux_deb linux_rpm linux_appimage; do

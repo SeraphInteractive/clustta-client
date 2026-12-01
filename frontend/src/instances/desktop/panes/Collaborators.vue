@@ -4,6 +4,8 @@
   </div>
 
   <div class="general-pane-root">
+    <StairwayRosterList v-if="stairwayStore.linked" :compact="true" :externalQuery="searchQuery" />
+    <template v-else>
     <div v-if="hasResults" class="collaborators-scroll-container">
       <div class="collaborators-list">
         <CollaboratorItem v-for="(collaborator, index) in filteredProjectCollaborators" :key="collaborator.id"
@@ -24,6 +26,7 @@
     </div>
 
     <PageState v-else :message="message()" :illustration="illustration()" />
+    </template>
 
     <div class="bottom-bar">
       <ActionButton :icon="getAppIcon('square-arrow-right-up')" :label="$t('panes.goToSettings')"
@@ -40,6 +43,7 @@ import utils from '@/services/utils';
 
 // components
 import ActionButton from '@/instances/desktop/components/ActionButton.vue';
+import StairwayRosterList from '@/instances/desktop/components/StairwayRosterList.vue';
 import CollaboratorItem from '@/instances/desktop/components/CollaboratorItem.vue';
 import PageState from '@/instances/common/components/PageState.vue';
 import SearchBar from '@/instances/desktop/components/SearchBar.vue';
@@ -55,6 +59,7 @@ import { useProjectStore } from '@/stores/projects';
 import { useSettingsStore } from '@/stores/settings';
 import { useStageStore } from '@/stores/stages';
 import { useStudioStore } from '@/stores/studio';
+import { useStairwayStore } from '@/stores/stairway';
 import { useTrayStates } from '@/stores/TrayStates';
 import { useUserStore } from '@/stores/users';
 
@@ -65,6 +70,7 @@ const projectStore = useProjectStore();
 const settingsStore = useSettingsStore();
 const stageStore = useStageStore();
 const studioStore = useStudioStore();
+const stairwayStore = useStairwayStore();
 const trayStates = useTrayStates();
 const userStore = useUserStore();
 
@@ -247,9 +253,17 @@ const clearSearch = () => {
 };
 
 const goToCollaboratorSettings = () => {
-  settingsStore.activeModalName = 'Collaborators';
-  settingsStore.setModalVisibility('collaborators', true);
-  stageStore.setStageVisibility('projectSettings', true);
+  if (userStore.canDo('add_user') || userStore.canDo('change_role')) {
+    settingsStore.activeModalName = 'Collaborators';
+    settingsStore.setModalVisibility('collaborators', true);
+    stageStore.setStageVisibility('projectSettings', true);
+    return;
+  }
+  if (stairwayStore.canManageRoles) {
+    settingsStore.activeModalName = 'studiocollaborators';
+    settingsStore.setModalVisibility('studiocollaborators', true);
+    stageStore.setStageVisibility('studioSettings', true);
+  }
 };
 
 // Removes a collaborator from the project.

@@ -26,6 +26,7 @@ import * as ProfileService from "./profileservice.js";
 import * as ProjectService from "./projectservice.js";
 import * as SettingsService from "./settingsservice.js";
 import * as ShareService from "./shareservice.js";
+import * as StairwayService from "./stairwayservice.js";
 import * as StatusService from "./statusservice.js";
 import * as StudioIntegrationService from "./studiointegrationservice.js";
 import * as StudioService from "./studioservice.js";
@@ -61,6 +62,7 @@ export {
     ProjectService,
     SettingsService,
     ShareService,
+    StairwayService,
     StatusService,
     StudioIntegrationService,
     StudioService,
@@ -125,11 +127,23 @@ export {
     ShareLinkResponse,
     Skill,
     SkillData,
+    StairwayClusttaCapabilities,
+    StairwayClusttaCapabilitiesPatch,
+    StairwayClusttaEffective,
+    StairwayClusttaOverride,
+    StairwayPermissionsView,
+    StairwayPreset,
+    StairwayPresets,
+    StairwayRosterCandidate,
+    StairwayRosterMember,
+    StairwayRosterResponse,
+    StairwaySessionStatus,
     SystemInfo,
     Tool,
     ToolData,
     UntrackedItems,
     UpdateInfo,
+    UpdateInstallResult,
     UserProfile,
     UserSkill,
     UserStudio,
